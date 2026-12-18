@@ -1,0 +1,9 @@
+# Keeps the actions of the workflows up to date (they are pinned by commit, with the version in a comment).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: deps
