@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" width="480" alt="[( gh-ops )]"></p>
+<p align="center"><img src="assets/icon.svg" width="128" alt="[( gh )]"></p>
 
 # gh-ops
 
@@ -16,6 +16,7 @@ bash 3.2 of macOS and on Linux, and need only [`gh`](https://cli.github.com) (wi
 | [`delete-package-version.sh`](scripts/delete-package-version.sh) `<version> [--owner O] [--type maven]` | deletes one version of every package that has it: what a release that stopped half-way left in GitHub Packages |
 | [`delete-merged-branches.sh`](scripts/delete-merged-branches.sh) `[--owner O] [repo …]` | deletes the branches whose pull requests are all merged or closed; lists the ones that never had a pull request |
 | [`delete-old-artifacts.sh`](scripts/delete-old-artifacts.sh) `[--owner O] [--days N] [--all] [repo …]` | deletes old Actions artifacts of private repositories, which fill the storage quota ("Artifact storage quota has been hit") |
+| [`set-repo-look.sh`](scripts/set-repo-look.sh) `<repo> [--description T] [--homepage U] [--topics a,b] [--preview F]` | sets the description, homepage and topics, and walks you through uploading the social preview (GitHub has no API for it), then checks that it is there |
 | [`upload-maven-to-github-packages.sh`](scripts/upload-maven-to-github-packages.sh) `<staging dir>` | uploads a Maven release to GitHub Packages file by file, retrying 429, 5xx and timeouts; a 409 is fine when the file there has the same bytes |
 
 ## Running them
@@ -25,6 +26,9 @@ Without a clone, straight from GitHub (the questions still go to your terminal):
 ```bash
 bash <(gh api -H "Accept: application/vnd.github.raw" repos/krm-demo/gh-ops/contents/scripts/delete-merged-branches.sh)
 bash <(gh api -H "Accept: application/vnd.github.raw" repos/krm-demo/gh-ops/contents/scripts/delete-package-version.sh) 1.2.3
+bash <(gh api -H "Accept: application/vnd.github.raw" repos/krm-demo/gh-ops/contents/scripts/set-repo-look.sh) gh-ops \
+  --description "Scripts and agent skills for keeping GitHub accounts and releases tidy" \
+  --homepage https://krm-demo.org --topics gh,github,github-cli,github-packages,maven-central,bash
 ```
 
 From a clone:
@@ -62,7 +66,8 @@ shellcheck -S style scripts/*.sh tests/*.sh && tests/upload-test.sh
 
 ## Logo and license
 
-The logo is the wordmark of krm-demo.org, `[( gh-ops )]`, drawn as paths by [`assets/make-logo.py`](assets/make-logo.py)
-from JetBrains Mono (SIL Open Font License 1.1): `logo.svg` for this page, `logo-mark.svg` square, and
-`social-preview.png` (1280×640) for the repository's social preview. The code is under the
+The logo `[( gh )]` comes from the logos of krm-demo.org ([krm-demo.org/brand](https://krm-demo.org/brand/index.html)):
+[`assets/icon.svg`](assets/icon.svg) is `icon-gh-rounded.svg` there, and
+[`assets/social-preview.png`](assets/social-preview.png) (1280×640) is `icon-gh-ops-rounded-1280x640.png`, the
+repository's social preview, set with `set-repo-look.sh` (above). The code is under the
 [Apache License 2.0](LICENSE).
