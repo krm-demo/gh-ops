@@ -1,6 +1,13 @@
+<p align="center"><img src="assets/logo.svg" width="480" alt="[( gh-ops )]"></p>
+
 # gh-ops
 
-Scripts and agent skills for keeping GitHub accounts and releases tidy: `gh`, GitHub Packages, Maven Central,
+[![build](https://github.com/krm-demo/gh-ops/actions/workflows/build.yml/badge.svg)](https://github.com/krm-demo/gh-ops/actions/workflows/build.yml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+
+Part of the projects of [krm-demo.org](https://krm-demo.org), next to
+[core-utils](https://github.com/krm-demo/core-utils) (th-tool and the core-utils libraries), whose releases these
+scripts keep in order. Scripts and agent skills for keeping GitHub accounts and releases tidy: `gh`, GitHub Packages, Maven Central,
 Actions storage. Each script shows what it would change and asks before it changes anything. They run with the
 bash 3.2 of macOS and on Linux, and need only [`gh`](https://cli.github.com) (with its built-in `--jq`) and `curl`.
 
@@ -52,3 +59,10 @@ replays the upload failures against a fake GitHub Packages.
 ```bash
 shellcheck -S style scripts/*.sh tests/*.sh && tests/upload-test.sh
 ```
+
+## Logo and license
+
+The logo is the wordmark of krm-demo.org, `[( gh-ops )]`, drawn as paths by [`assets/make-logo.py`](assets/make-logo.py)
+from JetBrains Mono (SIL Open Font License 1.1): `logo.svg` for this page, `logo-mark.svg` square, and
+`social-preview.png` (1280×640) for the repository's social preview. The code is under the
+[Apache License 2.0](LICENSE).
