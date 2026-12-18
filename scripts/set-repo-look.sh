@@ -6,16 +6,15 @@
 #
 # Only what is given changes; --topics replaces the whole list. --preview takes a PNG or JPG (a file, a URL, or a
 # path in the repository such as assets/social-preview.png); without it the repository's own
-# assets/social-preview.png is used when there is one. GitHub has no API for the social preview, so the script gets
-# the picture ready, opens the settings page and waits while you upload it (Social preview → Edit → Upload an
-# image…), then checks that GitHub has it. Shows the changes first and asks. Works with the bash 3.2 of macOS.
+# assets/social-preview.png is used when there is one. GitHub has no API for the social preview, so the script saves
+# the picture to ~/Downloads and opens the settings page, where you upload it (Social preview → Edit → Upload an
+# image…). Shows the changes first and asks. Works with the bash 3.2 of macOS.
 set -euo pipefail
 ask() {   # a yes/no question on the terminal, also when this script came through a pipe or bash <(...)
   local ok=""
-  { read -r -p "$1 [y/N] " ok < /dev/tty; } 2>/dev/null || read -r -p "$1 [y/N] " ok || true
+  if (: < /dev/tty) 2>/dev/null; then read -r -p "$1 [y/N] " ok < /dev/tty || true; else read -r -p "$1 [y/N] " ok || true; fi
   [ "$ok" = y ]
 }
-pause() { { read -r -p "$1" _ < /dev/tty; } 2>/dev/null || read -r -p "$1" _ || true; }
 
 OWNER=""; REPO=""; DESC=""; HOME_URL=""; TOPICS=""; PREVIEW=""
 SET_DESC=no; SET_HOME=no; SET_TOPICS=no
@@ -74,7 +73,7 @@ show() { if [ "$2" = "$3" ]; then printf '  %-12s %s (no change)\n' "$1" "$2"; e
 [ $changes -gt 0 ] || [ -n "$PIC" ] || { echo "nothing to change"; exit 0; }
 
 if [ $changes -gt 0 ]; then
-  ask "Change these $changes settings of $R?" || exit 1
+  ask "Apply these changes to $R?" || exit 1
   [ $SET_DESC = yes ] && [ "$cur_desc" != "$DESC" ] && gh api -X PATCH "repos/$R" -f description="$DESC" --silent
   [ $SET_HOME = yes ] && [ "$cur_home" != "$HOME_URL" ] && gh api -X PATCH "repos/$R" -f homepage="$HOME_URL" --silent
   if [ $SET_TOPICS = yes ] && [ "$cur_topics" != "$TOPICS" ]; then
@@ -89,21 +88,10 @@ if [ $changes -gt 0 ]; then
 fi
 
 [ -n "$PIC" ] || exit 0
-ask "Upload the social preview of $R now (in the browser)?" || exit 0
-DEST="${TMPDIR:-/tmp}"; DEST="${DEST%/}/$REPO-social-preview.$ext"
+# GitHub has no API for the social preview: the picture goes to Downloads and the settings page opens.
+DEST="$HOME/Downloads"; [ -d "$DEST" ] || DEST="$HOME"
+DEST="$DEST/$REPO-social-preview.$ext"
 cp "$WORK/pic" "$DEST"
 echo "  the picture: $DEST"
-if command -v pbcopy >/dev/null; then printf '%s' "$DEST" | pbcopy; echo "  (its path is in the clipboard: in the file dialog press Cmd+Shift+G, then Cmd+V)"; fi
-command -v open >/dev/null && [ "$(uname)" = Darwin ] && open -R "$DEST"   # shows it in Finder, to drag it in
+echo "  upload it: Social preview → Edit → Upload an image… → $(basename "$DEST")"
 gh browse -R "$R" --settings
-echo "  In the browser: Social preview → Edit → Upload an image… → that file."
-pause "  Press Enter when it is uploaded… "
-custom=$(gh api graphql -f query="{ repository(owner: \"$OWNER\", name: \"$REPO\") { usesCustomOpenGraphImage } }" \
-  --jq .data.repository.usesCustomOpenGraphImage 2>/dev/null || true)
-if [ "$custom" = true ]; then
-  echo "  done: $R has its own social preview"
-  rm -f "$DEST"
-else
-  echo "  GitHub does not show a social preview of $R yet; the picture stays at $DEST" >&2
-  exit 1
-fi
