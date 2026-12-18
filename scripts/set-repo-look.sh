@@ -12,10 +12,10 @@
 set -euo pipefail
 ask() {   # a yes/no question on the terminal, also when this script came through a pipe or bash <(...)
   local ok=""
-  { read -r -p "$1 [y/N] " ok < /dev/tty; } 2>/dev/null || read -r -p "$1 [y/N] " ok || true
+  if (: < /dev/tty) 2>/dev/null; then read -r -p "$1 [y/N] " ok < /dev/tty || true; else read -r -p "$1 [y/N] " ok || true; fi
   [ "$ok" = y ]
 }
-pause() { { read -r -p "$1" _ < /dev/tty; } 2>/dev/null || read -r -p "$1" _ || true; }
+pause() { if (: < /dev/tty) 2>/dev/null; then read -r -p "$1" _ < /dev/tty || true; else read -r -p "$1" _ || true; fi; }
 
 OWNER=""; REPO=""; DESC=""; HOME_URL=""; TOPICS=""; PREVIEW=""
 SET_DESC=no; SET_HOME=no; SET_TOPICS=no
@@ -74,7 +74,7 @@ show() { if [ "$2" = "$3" ]; then printf '  %-12s %s (no change)\n' "$1" "$2"; e
 [ $changes -gt 0 ] || [ -n "$PIC" ] || { echo "nothing to change"; exit 0; }
 
 if [ $changes -gt 0 ]; then
-  ask "Change these $changes settings of $R?" || exit 1
+  ask "Apply these changes to $R?" || exit 1
   [ $SET_DESC = yes ] && [ "$cur_desc" != "$DESC" ] && gh api -X PATCH "repos/$R" -f description="$DESC" --silent
   [ $SET_HOME = yes ] && [ "$cur_home" != "$HOME_URL" ] && gh api -X PATCH "repos/$R" -f homepage="$HOME_URL" --silent
   if [ $SET_TOPICS = yes ] && [ "$cur_topics" != "$TOPICS" ]; then
