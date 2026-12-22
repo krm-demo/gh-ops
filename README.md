@@ -15,6 +15,7 @@ bash 3.2 of macOS and on Linux, and need only [`gh`](https://cli.github.com) (wi
 | --- | --- |
 | [`delete-package-version.sh`](scripts/delete-package-version.sh) `<version> [--owner O] [--type maven]` | deletes one version of every package that has it: what a release that stopped half-way left in GitHub Packages |
 | [`delete-merged-branches.sh`](scripts/delete-merged-branches.sh) `[--owner O] [repo …]` | deletes the branches whose pull requests are all merged or closed; lists the ones that never had a pull request |
+| [`set-auto-delete-branches.sh`](scripts/set-auto-delete-branches.sh) `[--owner O] [--off] [repo …]` | makes GitHub delete a branch by itself when its pull request is merged |
 | [`delete-old-artifacts.sh`](scripts/delete-old-artifacts.sh) `[--owner O] [--days N] [--all] [repo …]` | deletes old Actions artifacts of private repositories, which fill the storage quota ("Artifact storage quota has been hit") |
 | [`set-repo-look.sh`](scripts/set-repo-look.sh) `<repo> [--description T] [--homepage U] [--topics a,b] [--preview F]` | sets the description, homepage and topics, saves the social preview to `~/Downloads` and opens the settings page to upload it (GitHub has no API for that) |
 | [`upload-maven-to-github-packages.sh`](scripts/upload-maven-to-github-packages.sh) `<staging dir>` | uploads a Maven release to GitHub Packages file by file, retrying 429, 5xx and timeouts; a 409 is fine when the file there has the same bytes |
