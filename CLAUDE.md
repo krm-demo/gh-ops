@@ -1,7 +1,7 @@
 # gh-ops: notes for AI sessions
 
-Scripts (and later agent skills) for keeping GitHub accounts and releases tidy. Public: never name or link private
-repositories, people's email addresses, or anything of a particular company; examples use `krm-demo` or placeholders.
+Scripts and an agent skill (`skills/gh-ops`) for keeping GitHub accounts and releases tidy. Public: never name or link
+private repositories, people's email addresses, or anything of a particular company; examples use `krm-demo` or placeholders.
 
 ## Rules
 
@@ -14,5 +14,6 @@ repositories, people's email addresses, or anything of a particular company; exa
   and `curl`, and takes the owner from `gh api user` when none is given.
 - A script that runs in workflows retries what is safe to retry (reads; uploads whose outcome it can check) and never
   repeats a write blindly.
+- A new or changed script also changes the table in `README.md` and the one in `skills/gh-ops/SKILL.md`.
 - Before a pull request: `shellcheck -S style scripts/*.sh tests/*.sh && tests/upload-test.sh`.
 - Never print secrets (tokens, keys, passwords).
