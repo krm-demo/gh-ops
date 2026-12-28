@@ -15,5 +15,5 @@ private repositories, people's email addresses, or anything of a particular comp
 - A script that runs in workflows retries what is safe to retry (reads; uploads whose outcome it can check) and never
   repeats a write blindly.
 - A new or changed script also changes the table in `README.md` and the one in `skills/gh-ops/SKILL.md`.
-- Before a pull request: `shellcheck -S style scripts/*.sh tests/*.sh && tests/upload-test.sh`.
+- Before a pull request: `shellcheck -S style scripts/*.sh tests/*.sh && tests/upload-test.sh && tests/variables-test.sh`.
 - Never print secrets (tokens, keys, passwords).

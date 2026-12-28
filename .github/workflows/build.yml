@@ -1,5 +1,6 @@
 # The check "build" that the ruleset "protect main" waits for: every script parses (bash -n), passes ShellCheck,
-# and the uploader survives a fake GitHub Packages that drops, refuses and throttles (tests/upload-test.sh).
+# and the uploader survives a fake GitHub Packages that drops, refuses and throttles (tests/upload-test.sh);
+# variables are set in the right order (tests/variables-test.sh).
 name: build
 
 on:
@@ -27,3 +28,5 @@ jobs:
         run: shellcheck --version | head -2 && shellcheck -S style scripts/*.sh tests/*.sh
       - name: The uploader against a fake GitHub Packages
         run: tests/upload-test.sh
+      - name: The variables with a fake gh
+        run: tests/variables-test.sh
