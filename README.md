@@ -18,6 +18,7 @@ bash 3.2 of macOS and on Linux, and need only [`gh`](https://cli.github.com) (wi
 | [`set-auto-delete-branches.sh`](scripts/set-auto-delete-branches.sh) `[--owner O] [--off] [repo …]` | makes GitHub delete a branch by itself when its pull request is merged |
 | [`delete-old-artifacts.sh`](scripts/delete-old-artifacts.sh) `[--owner O] [--days N] [--all] [repo …]` | deletes old Actions artifacts of private repositories, which fill the storage quota ("Artifact storage quota has been hit") |
 | [`set-repo-look.sh`](scripts/set-repo-look.sh) `<repo> [--description T] [--homepage U] [--topics a,b] [--preview F]` | sets the description, homepage and topics, saves the social preview to `~/Downloads` and opens the settings page to upload it (GitHub has no API for that) |
+| [`set-repo-variables.sh`](scripts/set-repo-variables.sh) `<repo> [--owner O] [--file F] [--last NAME] [NAME=value …]` | sets variables of GitHub Actions from lines `NAME  value` that another script printed: paste them, no clicking in the settings. `GCP_PROJECT_ID` (or the `--last` one) goes last, so that a workflow that waits for it finds the others |
 | [`upload-maven-to-github-packages.sh`](scripts/upload-maven-to-github-packages.sh) `<staging dir>` | uploads a Maven release to GitHub Packages file by file, retrying 429, 5xx and timeouts; a 409 is fine when the file there has the same bytes |
 
 ## Running them
@@ -30,6 +31,7 @@ bash <(gh api -H "Accept: application/vnd.github.raw" repos/krm-demo/gh-ops/cont
 bash <(gh api -H "Accept: application/vnd.github.raw" repos/krm-demo/gh-ops/contents/scripts/set-repo-look.sh) gh-ops \
   --description "Scripts and agent skills for keeping GitHub accounts and releases tidy" \
   --homepage https://krm-demo.org --topics gh,github,github-cli,github-packages,maven-central,bash
+bash <(gh api -H "Accept: application/vnd.github.raw" repos/krm-demo/gh-ops/contents/scripts/set-repo-variables.sh) my-repo
 ```
 
 ### How `bash <(gh api …)` works
@@ -85,14 +87,15 @@ to run it without a clone, and what to show the owner before answering `y`. An a
 Each one answers something that went wrong in a real release: an upload to GitHub Packages that stopped half-way with
 409 Conflict (a retried PUT of a file that had already landed), the cleanup that then needed a user token, merged
 branches piling up, and a full Actions storage quota that failed every build. [`tests/upload-test.sh`](tests/upload-test.sh)
-replays the upload failures against a fake GitHub Packages.
+replays the upload failures against a fake GitHub Packages, and [`tests/variables-test.sh`](tests/variables-test.sh) sets
+variables with a fake `gh`.
 
 ## Building
 
-`tests/upload-test.sh` and [ShellCheck](https://www.shellcheck.net) are the check `build` (.github/workflows/build.yml):
+The two tests and [ShellCheck](https://www.shellcheck.net) are the check `build` (.github/workflows/build.yml):
 
 ```bash
-shellcheck -S style scripts/*.sh tests/*.sh && tests/upload-test.sh
+shellcheck -S style scripts/*.sh tests/*.sh && tests/upload-test.sh && tests/variables-test.sh
 ```
 
 ## Logo and license

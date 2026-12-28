@@ -3,8 +3,8 @@ name: gh-ops
 description: >-
   Keep GitHub repositories and releases tidy with the scripts of krm-demo/gh-ops, run straight from GitHub with
   bash <(gh api ...). Use it to delete merged branches, make GitHub delete them by itself after a merge, delete old
-  Actions artifacts or one version of a package, or set a repository's description, homepage, topics and social
-  preview. Also use it to run or explain any script with bash <(gh api ...).
+  Actions artifacts or one version of a package, or set a repository's description, homepage, topics, social
+  preview and variables of GitHub Actions. Also use it to run or explain any script with bash <(gh api ...).
 license: Apache-2.0
 metadata:
   author: krm-demo
@@ -18,6 +18,7 @@ metadata:
 | GitHub deletes a branch by itself after its merge | `set-auto-delete-branches.sh [--owner O] [--off] [repo …]` |
 | Delete branches that were merged or closed earlier | `delete-merged-branches.sh [--owner O] [repo …]` |
 | Description, homepage, topics, social preview | `set-repo-look.sh [--owner O] <repo> [--description T] [--homepage U] [--topics a,b] [--preview F]` |
+| Variables of GitHub Actions, also from lines that another script printed | `set-repo-variables.sh <repo> [--owner O] [--file F] [--last NAME] [NAME=value …]` |
 | Free the Actions storage | `delete-old-artifacts.sh [--owner O] [--days N] [--all] [repo …]` |
 | Delete one version of the packages | `delete-package-version.sh <version> [--owner O] [--type maven]` |
 
@@ -43,7 +44,7 @@ look at the line of `gh` above it.
    quotes: `"repos/krm-demo/gh-ops/contents/scripts/<script>?ref=<commit>"`.
 2. Every script shows what it would change and asks `[y/N]`. First answer `n` and show the owner the list. Answer `y`
    only after the owner has approved exactly that list. A deleted package version or artifact may be gone for good.
-3. Without a terminal, `set-auto-delete-branches.sh` and `set-repo-look.sh` read the answer from standard input
+3. Without a terminal, the `set-*` scripts read the answer from standard input
    (`echo n | bash <(…) …`). The `delete-*` scripts want a terminal: give the owner the command to run.
 4. Afterwards read the setting or the list again, and report what really changed.
 5. Never print tokens.
